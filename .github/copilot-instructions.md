@@ -326,6 +326,104 @@ The Agent must strictly follow this security implementation:
   - [x] Upload progress bar during file replacement
   - [x] Success notification and redirect to documents list
   - [x] Document timestamps in info panel (created_at, updated_at)
+
+### Phase 9: Document Quick Preview ✅ COMPLETED (2026-02-04)
+
+- [x] **Backend Stream Logic**
+  - [x] Created `preview` method in `DocumentController` for secure file streaming
+  - [x] Created `previewInfo` method to check if file type is supported for preview
+  - [x] Added MIME type detection for PDF, Word, Excel, PowerPoint, and images
+  - [x] Stream response with proper `Content-Type` and `Content-Disposition: inline` headers
+  - [x] Added preview routes: `GET /api/documents/{id}/preview`, `GET /api/documents/{id}/preview-info`
+  - [x] Routes protected by `auth:sanctum` middleware
+
+- [x] **Frontend Viewer Integration**
+  - [x] Installed `@cyntler/react-doc-viewer` package for document viewing
+  - [x] Created `DocumentPreviewer` component with Modal (Desktop) and Drawer (Mobile)
+  - [x] Added `getPreviewInfo` and `getPreviewUrl` methods to `documents.js` service
+  - [x] Integrated "Xem nhanh" (Preview) button in Document Table actions
+  - [x] Added Preview button to `DocumentCard` for mobile view
+  - [x] Updated `DocumentCard` dropdown menu with preview option
+
+- [x] **UI/UX Enhancement**
+  - [x] Created `PreviewerSkeleton` component for loading state
+  - [x] Full-screen preview mode with toggle button on Desktop
+  - [x] Responsive Modal (Desktop) / Bottom Drawer (Mobile) presentation
+  - [x] `PreviewHeader` component with document info, download, fullscreen toggle
+  - [x] Touch-friendly pinch-to-zoom support on mobile (`touch-action: pinch-zoom`)
+  - [x] Framer Motion animations for smooth transitions
+
+- [x] **Security & Fallbacks**
+  - [x] All preview endpoints protected by Sanctum authentication
+  - [x] Ownership check (only document owner can preview)
+  - [x] `UnsupportedPreview` component for unsupported file types
+  - [x] "Tải xuống để xem" (Download to View) button for unsupported formats
+  - [x] `ErrorPreview` component with retry and download options
+  - [x] Supported formats: PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, JPEG/PNG/GIF/WebP
+
+  
+### Phase 10: Advanced Dashboard Analytics ✅ COMPLETED (2026-02-04)
+
+- [x] **Backend Analytics API**
+  - [x] Enhanced `/api/documents/statistics` endpoint with comprehensive data:
+    - Total document count
+    - Documents count by type (`by_type`)
+    - Documents count by subject (`by_subject`)
+    - Documents count by academic context (`by_context`)
+    - Documents grouped by year & semester for charts (`by_year`)
+    - Unique subject count (`subject_count`)
+    - Unique class count (`class_count`)
+    - This semester document count (`this_semester`)
+    - Recent documents with full 6-axis metadata (`recent`)
+  - [x] Smart current semester detection based on current month
+  - [x] Recent activity includes: id, title, type, subject_name, class_name, school_name, year, semester, updated_at
+
+- [x] **Dependencies Installed**
+  - [x] `@ant-design/plots` for professional chart components
+  - [x] `lucide-react` for modern icon library
+
+- [x] **Dashboard UI Components**
+  - [x] `StatisticCards` - 4 key metrics with Lucide icons (FileText, Calendar, BookOpen, GraduationCap)
+    - Total documents, This semester, Subjects count, Classes count
+    - Animated cards with Framer Motion hover effects
+    - Responsive sizing (smaller icons/text on mobile)
+  - [x] `DocumentTypePieChart` - Pie/Donut chart using `@ant-design/plots`
+    - Color-coded by document type (Giáo trình, Lịch giảng dạy, Giáo án, Đề thi)
+    - Interactive tooltips with Vietnamese labels
+    - Empty state when no data
+  - [x] `AcademicContextColumnChart` - Column chart for year/semester distribution
+    - Grouped by academic year and semester
+    - Semester-based coloring (HK1: blue, HK2: green, Hè: gold)
+    - Touch-scrollable on mobile for many bars
+  - [x] `RecentActivity` - Recent document list with quick actions
+    - Document avatar with type icon
+    - Relative time display (e.g., "5 phút trước")
+    - Preview and Edit buttons
+    - Vertical layout on mobile
+
+- [x] **Dashboard Page Transformation**
+  - [x] Replaced static placeholder stats with real data
+  - [x] Integrated all 4 dashboard components
+  - [x] Added DocumentPreviewer modal for quick preview
+  - [x] "Làm mới" (Refresh) button for real-time data reload
+  - [x] Mobile floating refresh button
+
+- [x] **Responsive Layout**
+  - [x] Desktop: 2-column grid for charts (50%/50%)
+  - [x] Mobile: Single column stacked layout
+  - [x] Adaptive card sizing and spacing
+  - [x] Touch-friendly chart interactions
+
+- [x] **UX & Polishing**
+  - [x] Skeleton loaders for all components during data fetch
+  - [x] Empty state components when no data
+  - [x] Success toast on data refresh
+  - [x] Error handling with user-friendly messages
+  - [x] Framer Motion animations for smooth transitions
+
+- [x] **Component Index Files**
+  - [x] Created `components/dashboard/index.js` for dashboard exports
+
 ---
 
 ## 9. Status Report
@@ -342,6 +440,8 @@ The Agent must strictly follow this security implementation:
 | Phase 6: UI/UX Refinement & Responsive Design | ✅ COMPLETED | 100% |
 | Phase 7: Dedicated Creation Page & Form Stepper UX | ✅ COMPLETED | 100% |
 | Phase 8: Dedicated Update Page & Advanced File Management | ✅ COMPLETED | 100% |
+| Phase 9: Document Quick Preview | ✅ COMPLETED | 100% |
+| Phase 10: Advanced Dashboard Analytics | ✅ COMPLETED | 100% |
 
 **Next Steps:**
 1. Run `php artisan migrate` to create database tables
@@ -352,4 +452,4 @@ The Agent must strictly follow this security implementation:
 6. Test responsive layout on mobile devices
 7. Consider adding dark mode theme support
 8. Add role-based access control (Admin vs Teacher permissions)
-9. Consider Phase 9: Advanced features (batch upload, document preview, version history)
+9. Consider Phase 11: Advanced features (batch upload, version history, document sharing)

@@ -1,60 +1,93 @@
-import { Typography, Card, Row, Col, Button, Space } from 'antd';
+import { useState, useEffect, useCallback } from 'react';
+import { Typography, Button, Space, Row, Col, message, Modal } from 'antd';
 import { 
-  BookOutlined, 
-  CalendarOutlined, 
-  FileTextOutlined, 
-  FormOutlined,
-  SettingOutlined,
-  FolderOutlined,
   PlusOutlined,
+  FolderOutlined,
+  SettingOutlined,
+  ReloadOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import useResponsive from '../hooks/useResponsive';
-import { DashboardCardSkeleton } from '../components/Skeletons';
+import documentService from '../services/documents';
+import {
+  StatisticCards,
+  DocumentTypePieChart,
+  AcademicContextColumnChart,
+  RecentActivity,
+} from '../components/dashboard';
+import DocumentPreviewer from '../components/DocumentPreviewer';
 
 const { Title, Text } = Typography;
 
 /**
  * Dashboard Page Component
- * Main landing page after authentication
+ * Main landing page with analytics and visualizations
  */
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { isMobile } = useResponsive();
+  const { isMobile, isTablet } = useResponsive();
 
-  const documentTypes = [
-    {
-      key: 'syllabus',
-      title: 'Giáo trình',
-      subtitle: 'Syllabus',
-      icon: <BookOutlined style={{ fontSize: isMobile ? 28 : 32 }} />,
-      color: '#1890ff',
-    },
-    {
-      key: 'teaching_schedule',
-      title: 'Lịch giảng dạy',
-      subtitle: 'Teaching Schedule',
-      icon: <CalendarOutlined style={{ fontSize: isMobile ? 28 : 32 }} />,
-      color: '#52c41a',
-    },
-    {
-      key: 'lesson_plan',
-      title: 'Giáo án',
-      subtitle: 'Lesson Plans',
-      icon: <FileTextOutlined style={{ fontSize: isMobile ? 28 : 32 }} />,
-      color: '#faad14',
-    },
-    {
-      key: 'examination_paper',
-      title: 'Đề thi',
-      subtitle: 'Examination Papers',
-      icon: <FormOutlined style={{ fontSize: isMobile ? 28 : 32 }} />,
-      color: '#eb2f96',
-    },
-  ];
+  // State
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState(null);
+  const [previewVisible, setPreviewVisible] = useState(false);
+
+  // Fetch statistics
+  const fetchStatistics = useCallback(async (showRefreshMessage = false) => {
+    try {
+      if (showRefreshMessage) {
+        setRefreshing(true);
+      }
+      const data = await documentService.getStatistics();
+      setStats(data);
+      if (showRefreshMessage) {
+        message.success('Dữ liệu đã được cập nhật');
+      }
+    } catch (error) {
+      console.error('Failed to fetch statistics:', error);
+      message.error('Không thể tải dữ liệu thống kê');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchStatistics();
+  }, [fetchStatistics]);
+
+  // Handle document preview
+  const handlePreview = async (doc) => {
+    try {
+      const previewInfo = await documentService.getPreviewInfo(doc.id);
+      if (previewInfo.supported) {
+        setPreviewDoc({
+          ...doc,
+          ...previewInfo,
+        });
+        setPreviewVisible(true);
+      } else {
+        Modal.info({
+          title: 'Không hỗ trợ xem trước',
+          content: 'Định dạng file này không hỗ trợ xem trước. Bạn có thể tải xuống để xem.',
+          okText: 'Đóng',
+        });
+      }
+    } catch (error) {
+      console.error('Failed to get preview info:', error);
+      message.error('Không thể xem trước tài liệu');
+    }
+  };
+
+  // Handle refresh
+  const handleRefresh = () => {
+    fetchStatistics(true);
+  };
 
   return (
     <div>
@@ -81,7 +114,14 @@ export default function DashboardPage() {
           </Text>
         </div>
         {!isMobile && (
-          <Space>
+          <Space wrap>
+            <Button
+              icon={<ReloadOutlined spin={refreshing} />}
+              onClick={handleRefresh}
+              loading={refreshing}
+            >
+              Làm mới
+            </Button>
             <Button 
               type="primary" 
               icon={<PlusOutlined />}
@@ -105,75 +145,74 @@ export default function DashboardPage() {
         )}
       </motion.div>
 
-      {/* Document Type Cards */}
-      <Row gutter={[16, 16]}>
-        {documentTypes.map((type, index) => (
-          <Col xs={12} sm={12} lg={6} key={type.key}>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1, duration: 0.3 }}
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Card
-                hoverable
-                style={{ 
-                  textAlign: 'center',
-                  borderTop: `3px solid ${type.color}`,
-                }}
-                styles={{ body: { padding: isMobile ? 16 : 24 } }}
-                onClick={() => navigate(`/documents?type=${type.key}`)}
-              >
-                <div style={{ color: type.color, marginBottom: isMobile ? 12 : 16 }}>
-                  {type.icon}
-                </div>
-                <Title level={isMobile ? 5 : 4} style={{ marginBottom: 4 }}>
-                  {type.title}
-                </Title>
-                {!isMobile && <Text type="secondary">{type.subtitle}</Text>}
-              </Card>
-            </motion.div>
-          </Col>
-        ))}
+      {/* Statistical Cards */}
+      <div style={{ marginBottom: 24 }}>
+        <StatisticCards stats={stats} loading={loading} />
+      </div>
+
+      {/* Charts Section */}
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} lg={12}>
+          <DocumentTypePieChart 
+            data={stats?.by_type} 
+            loading={loading} 
+          />
+        </Col>
+        <Col xs={24} lg={12}>
+          <AcademicContextColumnChart 
+            data={stats?.by_year} 
+            loading={loading} 
+          />
+        </Col>
       </Row>
 
-      {/* Quick Stats */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4, duration: 0.3 }}
-      >
-        <Card style={{ marginTop: 24 }}>
-          <Title level={4} style={{ marginBottom: 16 }}>Thống kê nhanh</Title>
-          <Row gutter={[16, 16]}>
-            <Col xs={12} sm={6}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={isMobile ? 3 : 2} style={{ margin: 0, color: '#1890ff' }}>0</Title>
-                <Text type="secondary" style={{ fontSize: isMobile ? 12 : 14 }}>Tổng tài liệu</Text>
-              </div>
-            </Col>
-            <Col xs={12} sm={6}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={isMobile ? 3 : 2} style={{ margin: 0, color: '#52c41a' }}>0</Title>
-                <Text type="secondary" style={{ fontSize: isMobile ? 12 : 14 }}>Học kỳ này</Text>
-              </div>
-            </Col>
-            <Col xs={12} sm={6}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={isMobile ? 3 : 2} style={{ margin: 0, color: '#faad14' }}>0</Title>
-                <Text type="secondary" style={{ fontSize: isMobile ? 12 : 14 }}>Môn học</Text>
-              </div>
-            </Col>
-            <Col xs={12} sm={6}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={isMobile ? 3 : 2} style={{ margin: 0, color: '#eb2f96' }}>0</Title>
-                <Text type="secondary" style={{ fontSize: isMobile ? 12 : 14 }}>Lớp học</Text>
-              </div>
-            </Col>
-          </Row>
-        </Card>
-      </motion.div>
+      {/* Recent Activity */}
+      <RecentActivity 
+        data={stats?.recent} 
+        loading={loading} 
+        onPreview={handlePreview}
+      />
+
+      {/* Mobile Refresh Button */}
+      {isMobile && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          style={{
+            position: 'fixed',
+            bottom: 80,
+            right: 16,
+            zIndex: 100,
+          }}
+        >
+          <Button
+            type="primary"
+            shape="circle"
+            size="large"
+            icon={<ReloadOutlined spin={refreshing} />}
+            onClick={handleRefresh}
+            loading={refreshing}
+            style={{
+              width: 48,
+              height: 48,
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            }}
+          />
+        </motion.div>
+      )}
+
+      {/* Document Previewer Modal/Drawer */}
+      {previewDoc && (
+        <DocumentPreviewer
+          visible={previewVisible}
+          document={previewDoc}
+          onClose={() => {
+            setPreviewVisible(false);
+            setPreviewDoc(null);
+          }}
+        />
+      )}
     </div>
   );
 }

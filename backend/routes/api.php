@@ -69,6 +69,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{document}', [DocumentController::class, 'update'])->name('documents.update'); // POST for file upload
         Route::delete('/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
         Route::get('/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+        Route::get('/{document}/preview', [DocumentController::class, 'preview'])->name('documents.preview');
+        Route::get('/{document}/preview-info', [DocumentController::class, 'previewInfo'])->name('documents.previewInfo');
         Route::post('/{id}/restore', [DocumentController::class, 'restore'])->name('documents.restore');
         Route::delete('/{id}/force', [DocumentController::class, 'forceDestroy'])->name('documents.forceDestroy');
     });

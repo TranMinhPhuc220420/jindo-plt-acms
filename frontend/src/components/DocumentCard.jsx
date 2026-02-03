@@ -6,6 +6,7 @@ import {
   MoreOutlined,
   ShareAltOutlined,
   CopyOutlined,
+  EyeOutlined,
   FileTextOutlined,
   FilePdfOutlined,
   FileWordOutlined,
@@ -70,6 +71,7 @@ export default function DocumentCard({
   onEdit,
   onDelete,
   onDownload,
+  onPreview,
   index = 0,
 }) {
   const handleCopyLink = async () => {
@@ -101,6 +103,12 @@ export default function DocumentCard({
   };
 
   const moreMenuItems = [
+    {
+      key: 'preview',
+      icon: <EyeOutlined />,
+      label: 'Xem nhanh',
+      onClick: () => onPreview?.(document),
+    },
     {
       key: 'copy',
       icon: <CopyOutlined />,
@@ -213,6 +221,12 @@ export default function DocumentCard({
           }}
         >
           <Button
+            icon={<EyeOutlined />}
+            onClick={() => onPreview?.(document)}
+          >
+            Xem
+          </Button>
+          <Button
             type="primary"
             icon={<DownloadOutlined />}
             onClick={() => onDownload?.(document)}
@@ -245,6 +259,7 @@ DocumentCard.propTypes = {
     type: PropTypes.string.isRequired,
     file_size: PropTypes.number,
     mime_type: PropTypes.string,
+    file_name: PropTypes.string,
     subject: PropTypes.shape({
       name: PropTypes.string,
     }),
@@ -262,5 +277,6 @@ DocumentCard.propTypes = {
   onEdit: PropTypes.func,
   onDelete: PropTypes.func,
   onDownload: PropTypes.func,
+  onPreview: PropTypes.func,
   index: PropTypes.number,
 };

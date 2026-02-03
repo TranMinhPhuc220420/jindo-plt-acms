@@ -31,6 +31,7 @@ import useResponsive from '../hooks/useResponsive';
 import FilterBar from '../components/FilterBar';
 import DocumentUploadModal from '../components/DocumentUploadModal';
 import DocumentCard from '../components/DocumentCard';
+import DocumentPreviewer from '../components/DocumentPreviewer';
 import { DocumentCardSkeleton, TableSkeleton } from '../components/Skeletons';
 import documentService from '../services/documents';
 
@@ -108,6 +109,10 @@ export default function DocumentsPage() {
     order: 'desc',
   });
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
+  
+  // Preview state
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewDocument, setPreviewDocument] = useState(null);
 
   // Load documents
   const loadDocuments = useCallback(async () => {
@@ -198,6 +203,18 @@ export default function DocumentsPage() {
   const handleEdit = (document) => {
     navigate(`/documents/${document.id}/edit`);
   };
+
+  // Handle preview - open document previewer
+  const handlePreview = useCallback((document) => {
+    setPreviewDocument(document);
+    setPreviewVisible(true);
+  }, []);
+
+  // Handle preview close
+  const handlePreviewClose = useCallback(() => {
+    setPreviewVisible(false);
+    setPreviewDocument(null);
+  }, []);
 
   // Handle modal close
   const handleModalClose = () => {
@@ -324,14 +341,14 @@ export default function DocumentsPage() {
       title: 'Thao tác',
       key: 'actions',
       fixed: 'right',
-      width: 120,
+      width: 160,
       render: (_, record) => {
         const menuItems = [
           {
-            key: 'view',
+            key: 'preview',
             icon: <EyeOutlined />,
-            label: 'Xem chi tiết',
-            onClick: () => message.info('Tính năng đang phát triển'),
+            label: 'Xem nhanh',
+            onClick: () => handlePreview(record),
           },
           {
             key: 'download',
@@ -357,6 +374,13 @@ export default function DocumentsPage() {
 
         return (
           <Space>
+            <Tooltip title="Xem nhanh">
+              <Button
+                type="text"
+                icon={<EyeOutlined />}
+                onClick={() => handlePreview(record)}
+              />
+            </Tooltip>
             <Tooltip title="Tải xuống">
               <Button
                 type="text"
@@ -470,6 +494,7 @@ export default function DocumentsPage() {
                   onEdit={handleEdit}
                   onDelete={handleDelete}
                   onDownload={handleDownload}
+                  onPreview={handlePreview}
                 />
               ))}
             </AnimatePresence>
@@ -529,6 +554,13 @@ export default function DocumentsPage() {
         visible={uploadModalVisible}
         onClose={handleModalClose}
         onSuccess={handleUploadSuccess}
+      />
+
+      {/* Document Preview Modal/Drawer */}
+      <DocumentPreviewer
+        visible={previewVisible}
+        document={previewDocument}
+        onClose={handlePreviewClose}
       />
     </div>
   );

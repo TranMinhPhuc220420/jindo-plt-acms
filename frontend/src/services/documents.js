@@ -134,6 +134,35 @@ const documentService = {
     const response = await api.get('/documents/statistics');
     return response.data.data;
   },
+
+  /**
+   * Get preview info for a document (check if previewable)
+   * @param {number} id - Document ID
+   */
+  async getPreviewInfo(id) {
+    const response = await api.get(`/documents/${id}/preview-info`);
+    return response.data;
+  },
+
+  /**
+   * Get preview URL for a document
+   * @param {number} id - Document ID
+   */
+  getPreviewUrl(id) {
+    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+    return `${baseUrl}/documents/${id}/preview`;
+  },
+
+  /**
+   * Fetch preview blob for a document
+   * @param {number} id - Document ID
+   */
+  async getPreviewBlob(id) {
+    const response = await api.get(`/documents/${id}/preview`, {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
 };
 
 export default documentService;
