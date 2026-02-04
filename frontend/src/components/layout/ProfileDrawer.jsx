@@ -37,7 +37,8 @@ export default function ProfileDrawer({ visible, onClose }) {
       icon: <EditOutlined />,
       label: 'Chỉnh sửa hồ sơ',
       onClick: () => {
-        message.info('Tính năng đang phát triển');
+        navigate('/profile');
+        onClose();
       },
     },
     {
@@ -45,7 +46,8 @@ export default function ProfileDrawer({ visible, onClose }) {
       icon: <KeyOutlined />,
       label: 'Đổi mật khẩu',
       onClick: () => {
-        message.info('Tính năng đang phát triển');
+        navigate('/profile');
+        onClose();
       },
     },
     {

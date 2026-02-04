@@ -118,6 +118,17 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  /**
+   * Update user data locally (without API call)
+   * Use this after a successful profile update to sync the state
+   */
+  const updateUser = useCallback((updatedUser) => {
+    setUser(prevUser => ({
+      ...prevUser,
+      ...updatedUser,
+    }));
+  }, []);
+
   const value = {
     user,
     loading,
@@ -128,6 +139,7 @@ export function AuthProvider({ children }) {
     logout,
     clearError,
     refreshUser,
+    updateUser,
   };
 
   return (

@@ -102,7 +102,7 @@ const documentService = {
    * @param {number} id - Document ID
    */
   getDownloadUrl(id) {
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+    const baseUrl = import.meta.env.VITE_API_URL;
     return `${baseUrl}/documents/${id}/download`;
   },
 
@@ -149,7 +149,7 @@ const documentService = {
    * @param {number} id - Document ID
    */
   getPreviewUrl(id) {
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+    const baseUrl = import.meta.env.VITE_API_URL;
     return `${baseUrl}/documents/${id}/preview`;
   },
 

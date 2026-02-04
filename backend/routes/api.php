@@ -7,6 +7,7 @@ use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\AcademicContextController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -119,5 +120,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{context}', [AcademicContextController::class, 'show'])->name('academic-contexts.show');
         Route::put('/{context}', [AcademicContextController::class, 'update'])->name('academic-contexts.update');
         Route::delete('/{context}', [AcademicContextController::class, 'destroy'])->name('academic-contexts.destroy');
+    });
+
+    // =============================================
+    // USER PROFILE ROUTES
+    // =============================================
+    Route::prefix('profile')->group(function () {
+        Route::get('/', [ProfileController::class, 'show'])->name('profile.show');
+        Route::put('/', [ProfileController::class, 'updateProfile'])->name('profile.update');
+        Route::put('/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
 });

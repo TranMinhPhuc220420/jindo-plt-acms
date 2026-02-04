@@ -424,6 +424,58 @@ The Agent must strictly follow this security implementation:
 - [x] **Component Index Files**
   - [x] Created `components/dashboard/index.js` for dashboard exports
 
+### Phase 11: User Profile & Security Management ✅ COMPLETED (2026-02-04)
+
+- [x] **Backend Profile API**
+  - [x] Created `ProfileController` with `show`, `updateProfile`, `updatePassword`, `destroy` methods
+  - [x] Implemented secure password change logic with `current_password` validation
+  - [x] Created `UpdateProfileRequest` - validates name, email (unique except current user)
+  - [x] Created `UpdatePasswordRequest` - validates current password using Laravel's `current_password` rule
+  - [x] Password strength rules: min 8 chars, mixed case, numbers, symbols, uncompromised
+  - [x] All routes protected by `auth:sanctum` middleware
+  - [x] Vietnamese error messages for all validation rules
+
+- [x] **API Routes**
+  - [x] `GET /api/profile` - Get current user profile
+  - [x] `PUT /api/profile` - Update profile (name, email)
+  - [x] `PUT /api/profile/password` - Update password
+  - [x] `DELETE /api/profile` - Delete user account (with password confirmation)
+
+- [x] **Frontend Profile Service**
+  - [x] Created `profile.js` service with `getProfile`, `updateProfile`, `updatePassword`, `deleteAccount` methods
+
+- [x] **Frontend Profile UI**
+  - [x] Created `/profile` route in `App.jsx`
+  - [x] Created `ProfilePage.jsx` with Ant Design `Tabs` component
+  - [x] Tab 1: Thông tin cá nhân (Personal Info) - name, email fields with avatar display
+  - [x] Tab 2: Bảo mật & Mật khẩu (Security) - password change form with strength requirements
+
+- [x] **Form UX & Validation**
+  - [x] Pre-fill user data from `AuthContext`
+  - [x] Show/Hide password toggle with `EyeTwoTone` / `EyeInvisibleOutlined` icons
+  - [x] Real-time password confirmation matching validation
+  - [x] Password strength hint displayed in Alert component
+  - [x] `hasFeedback` prop for instant visual validation status
+
+- [x] **State Sync & UX**
+  - [x] Added `updateUser` method to `AuthContext` for local state updates
+  - [x] Profile update syncs user data without page reload
+  - [x] Dirty state tracking for unsaved changes warning
+  - [x] Cancel button with confirmation modal if form is dirty
+  - [x] Success/error notifications with `message` component
+  - [x] Loading states during API calls
+
+- [x] **Responsive Design**
+  - [x] Desktop: Centered card layout (max-width: 800px)
+  - [x] Mobile: Full-width layout with adjusted padding
+  - [x] Mobile: Tab labels with icons only (no text) for compactness
+  - [x] Mobile: Form bottom margin to account for sticky buttons
+  - [x] Form buttons stretch full width on mobile
+
+- [x] **Navigation Integration**
+  - [x] Updated `ResponsiveLayout` user menu to link to `/profile`
+  - [x] Updated `ProfileDrawer` "Chỉnh sửa hồ sơ" and "Đổi mật khẩu" to navigate to `/profile`
+
 ---
 
 ## 9. Status Report
@@ -442,6 +494,7 @@ The Agent must strictly follow this security implementation:
 | Phase 8: Dedicated Update Page & Advanced File Management | ✅ COMPLETED | 100% |
 | Phase 9: Document Quick Preview | ✅ COMPLETED | 100% |
 | Phase 10: Advanced Dashboard Analytics | ✅ COMPLETED | 100% |
+| Phase 11: User Profile & Security Management | ✅ COMPLETED | 100% |
 
 **Next Steps:**
 1. Run `php artisan migrate` to create database tables
@@ -452,4 +505,4 @@ The Agent must strictly follow this security implementation:
 6. Test responsive layout on mobile devices
 7. Consider adding dark mode theme support
 8. Add role-based access control (Admin vs Teacher permissions)
-9. Consider Phase 11: Advanced features (batch upload, version history, document sharing)
+9. Consider Phase 12: Advanced features (batch upload, version history, document sharing)

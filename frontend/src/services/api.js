@@ -1,8 +1,22 @@
 import axios from 'axios';
 
+/**
+ * Determine the API base URL based on environment
+ * - Development (Vite dev server): Uses VITE_API_URL (cross-origin to Laravel)
+ * - Production (same-origin): Uses relative '/api' path
+ */
+const getApiBaseUrl = () => {
+  // If explicitly set, use that (for development)
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  // Production: same-origin, use relative path
+  return '/api';
+};
+
 // Create axios instance with base configuration
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',

@@ -1,8 +1,25 @@
 import axios from 'axios';
 import api from './api';
 
-// Base URL for non-API calls (CSRF cookie)
-const baseURL = import.meta.env.VITE_API_URL?.replace(/\/api$/, '') || 'http://localhost:8000';
+/**
+ * Determine the base URL for non-API calls (CSRF cookie)
+ * - Development: Uses VITE_BASE_URL or extracts from VITE_API_URL
+ * - Production (same-origin): Uses empty string (relative to current origin)
+ */
+const getBaseUrl = () => {
+  // If VITE_BASE_URL is set, use that
+  if (import.meta.env.VITE_BASE_URL) {
+    return import.meta.env.VITE_BASE_URL;
+  }
+  // If VITE_API_URL is set (development), extract base URL
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL.replace(/\/api$/, '');
+  }
+  // Production: same-origin, use empty string for relative paths
+  return '';
+};
+
+const baseURL = getBaseUrl();
 
 /**
  * Authentication Service

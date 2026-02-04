@@ -64,7 +64,7 @@ export default function ResponsiveLayout({ children }) {
       key: 'profile',
       icon: <UserOutlined />,
       label: 'Hồ sơ cá nhân',
-      onClick: () => setProfileDrawerVisible(true),
+      onClick: () => navigate('/profile'),
     },
     {
       type: 'divider',

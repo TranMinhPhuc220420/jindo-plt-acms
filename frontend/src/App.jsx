@@ -10,6 +10,7 @@ import DocumentsPage from './pages/DocumentsPage';
 import CreateDocumentPage from './pages/CreateDocumentPage';
 import EditDocumentPage from './pages/EditDocumentPage';
 import ManagementPage from './pages/ManagementPage';
+import ProfilePage from './pages/ProfilePage';
 import NotFoundPage from './pages/NotFoundPage';
 import './App.css';
 
@@ -95,6 +96,16 @@ function App() {
               <ProtectedRoute>
                 <ResponsiveLayout>
                   <ManagementPage />
+                </ResponsiveLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ResponsiveLayout>
+                  <ProfilePage />
                 </ResponsiveLayout>
               </ProtectedRoute>
             }
